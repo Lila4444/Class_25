@@ -3,19 +3,30 @@ name: fpga
 on:
   push:
   workflow_dispatch:
+
 permissions:
   contents: read
 
 jobs:
   fpga:
     runs-on: ubuntu-24.04
+
     steps:
-      - name: checkout repo
+      - name: Checkout repo
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          
+
       - name: Set up OSS CAD Suite
         uses: YosysHQ/setup-oss-cad-suite@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify FPGA tools
+        run: |
+          yosys -V
+          nextpnr --version
+          verilator --version
+
+      - name: Build FPGA project
+        run: make
