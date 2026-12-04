@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v5
         with:
           submodules: recursive
@@ -25,14 +25,22 @@ jobs:
       - name: Verify FPGA tools
         run: |
           yosys -V
-          nextpnr --version
           verilator --version
+          if command -v nextpnr-ice40 >/dev/null; then
+            nextpnr-ice40 --version
+          fi
+          if command -v nextpnr >/dev/null; then
+            nextpnr --version
+          fi
 
       - name: Build FPGA project
+        shell: bash
         run: |
-          if [ -f Makefile ] || [ -f makefile ]; then
-            make
-          else
-            echo "No Makefile found; performing a Yosys syntax/build check."
-            yosys -qp "read_verilog -sv **/*.v; synth"
+          mapfile -t FILES < <(find . -type f -name "*.v" -not -path "./.git/*")
+
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No Verilog files (*.v) found."
+            exit 1
           fi
+
+          yosys -qp "read_verilog -sv ${FILES[*]}; synth"
