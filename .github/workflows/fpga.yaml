@@ -16,4 +16,6 @@ jobs:
           submodules: recursive
 
       - name: FPGA bitstream for ChipDiscover FPGA dev board
-        uses: chipfoundry/tt-gds-action/fpga/ice40up5k@main
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
