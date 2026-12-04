@@ -29,4 +29,10 @@ jobs:
           verilator --version
 
       - name: Build FPGA project
-        run: make
+        run: |
+          if [ -f Makefile ] || [ -f makefile ]; then
+            make
+          else
+            echo "No Makefile found; performing a Yosys syntax/build check."
+            yosys -qp "read_verilog -sv **/*.v; synth"
+          fi
